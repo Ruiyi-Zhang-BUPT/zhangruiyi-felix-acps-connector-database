@@ -1,0 +1,75 @@
+{
+  "schema": "acps-r-connector/v0.2",
+  "api_version": "acps-r-connector-api/v0.2",
+  "connector_id": "deerflow.database",
+  "version": "0.1.0",
+  "entrypoint": "acps_connector_database:CONNECTOR",
+  "provider_aic": "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4",
+  "capabilities": [
+    {
+      "id": "deerflow.database.query",
+      "title": "只读 SQL 查询",
+      "description": "对配置的本地 SQLite 数据库执行一条只读 SELECT / WITH ... SELECT / 白名单 PRAGMA，返回 columns、rows、row_count 与 truncated。拒绝写入、多语句、注释、ATTACH 与非白名单 PRAGMA。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "单条只读 SQL；使用 params 绑定值，不要拼接字面量"
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null"
+              ]
+            },
+            "maxItems": 100,
+            "description": "按顺序绑定到 ? 占位符的参数"
+          },
+          "max_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "最多返回的行数（1-1000），默认 100"
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "data.analytics.read",
+        "ops.reporting"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 7
+    },
+    {
+      "id": "deerflow.database.list_tables",
+      "title": "列出 SQLite 数据表",
+      "description": "列出配置的 SQLite 数据库中的用户表与视图（名称与类型），不读取行数据。",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "data.schema.inspect",
+        "ops.reporting"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 7
+    }
+  ]
+}
